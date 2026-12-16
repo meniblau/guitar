@@ -32,7 +32,7 @@ button{font-family:inherit;cursor:pointer}
 .top p{margin:0;opacity:.85}
 .wrap{padding:0 36px 40px;margin-top:-56px}
 .grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
 .card h3{margin:0 0 12px;color:var(--navy);font-size:16px}
 .stat .l{font-size:13px;color:var(--muted)}.stat .v{font-size:28px;font-weight:700;color:var(--navy);margin-top:4px}
@@ -88,6 +88,46 @@ pre.tab{direction:ltr;text-align:left;background:var(--navy);color:#C9D7FF;paddi
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:10px;transition:.3s;z-index:20;font-weight:600}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .mobnav{display:none}
+.back-lesson{position:fixed;bottom:22px;left:22px;z-index:15;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff;padding:12px 20px;border-radius:30px;font-weight:700;box-shadow:0 6px 20px rgba(99,91,255,.45);display:flex;gap:10px;align-items:center;animation:pulse 2s infinite}
+.back-lesson:hover{transform:translateY(-2px)}.back-lesson .c{direction:ltr;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:10px}
+@keyframes pulse{50%{box-shadow:0 6px 28px rgba(255,89,150,.6)}}
+@media(max-width:900px){.back-lesson{bottom:74px;left:12px}}
+.drill{background:var(--navy);border-radius:12px;padding:12px 14px;margin-top:10px;color:#fff}
+.drill svg{width:100%;max-height:150px;display:block;direction:ltr;margin:auto}
+.drill .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.drill .msg{flex:1;font-weight:600;font-size:16px}
+.drill .beats{margin:0}.drill .beats i{background:rgba(255,255,255,.2)}.drill .beats i.on{background:#fff}
+/* one-screen layout */
+html,body{height:100%;overflow:hidden}
+.app{height:100vh}
+.main{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.top{padding:14px 28px!important;flex-shrink:0}
+.top h1{font-size:20px!important;margin:0 0 2px!important}.top p{font-size:13px}
+.wrap{flex:1;overflow:auto;margin-top:0!important;padding:14px 28px 14px!important}
+.card{padding:14px 16px}.card h3{margin:0 0 8px;font-size:15px}
+.tip{padding:7px 12px;margin:6px 0;font-size:14px;line-height:1.5}
+td,th{padding:6px 8px}
+.stat .v{font-size:22px}
+.week{margin-bottom:6px}.week h2{margin:6px 0 6px;font-size:15px}
+.day{padding:9px 10px}.day .t{font-size:13px}
+.task{padding:9px 12px;margin-bottom:6px;cursor:default}
+.task .h{cursor:pointer}
+.task:not(.open) .d,.task:not(.open) .chords,.task:not(.open) pre,.task:not(.open) .acts{display:none}
+.task:not(.open){align-items:center}
+.task.open{border-color:var(--brand);box-shadow:0 0 0 3px #EFEEFF}
+.timer{padding:10px 16px;margin-bottom:10px}.timer .clock{font-size:24px}
+pre.tab{font-size:12px;padding:10px;margin:8px 0;line-height:1.35}
+.chords{gap:10px;margin-top:6px}
+.bpm{font-size:42px}
+.beats{margin:8px 0}
+.strings button{padding:9px 0}
+.note{font-size:34px}.needle{height:44px;margin:8px 0}
+.go-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;height:100%}
+.go-stage{display:flex;flex-direction:column;justify-content:center}
+.go-stage .cur{font-size:64px!important}
+.go-row{margin:10px 0!important}
+.sub{font-size:13px;color:var(--muted);margin:10px 0 5px}
+@media(max-width:900px){html,body{overflow:auto;height:auto}.app,.main{height:auto;overflow:visible}.wrap{overflow:visible;padding-bottom:90px!important}.go-grid{grid-template-columns:1fr}}
 .go-stage{background:linear-gradient(135deg,#0A2540,#3B2F9E);color:#fff;border-radius:16px;padding:28px;text-align:center;box-shadow:var(--sh)}
 .go-stage .cur{font-size:84px;font-weight:800;line-height:1;direction:ltr}
 .go-stage .chord{background:#fff;display:inline-block;transform-origin:top}
@@ -127,6 +167,7 @@ pre.tab{direction:ltr;text-align:left;background:var(--navy);color:#C9D7FF;paddi
 </div>
 <nav class="mobnav" id="mobnav"></nav>
 <div class="toast" id="toast"></div>
+<a id="backLesson" class="back-lesson" style="display:none"></a>
 
 <script>
 /* ============ DATA ============ */
@@ -180,7 +221,7 @@ const WEEKS = [
   {t:'היכרות עם הגיטרה',g:'לכוון, לשבת נכון ולנגן את האקורד הראשון שלך',tasks:[
    {m:5,t:'כיוון הגיטרה',d:'פתח את הכוונן (כפתור למטה), כוון מהמיתר העבה E עד הדק e. תמיד מכוונים לפני שמנגנים!',tool:'tuner',v:'איך לכוון גיטרה למתחילים'},
    {m:5,t:'ישיבה ואחיזה נכונה',d:'גב ישר, הגיטרה צמודה לגוף. האגודל מאחורי הצוואר, האצבעות מעוגלות כמו קשת ולוחצות עם הקצה.',v:'JustinGuitar how to hold the guitar beginner'},
-   {m:8,t:'מיתרים פתוחים עם מטרונום',d:'פרוט כל מיתר 4 פעמים ב-60 BPM, מהעבה לדק ובחזרה. שמור על קצב אחיד.',tool:'metronome'},
+   {m:8,t:'מיתרים פתוחים עם מטרונום',d:'פרוט כל מיתר 4 פעמים ב-60 BPM, מהעבה לדק ובחזרה. לחץ "התחל תרגיל" – המיתר שצריך לפרוט יידלק, וכל נקודה = פריטה אחת.',drill:'strings'},
    {m:8,t:'האקורד הראשון: Em',d:'רק 2 אצבעות! לחץ קרוב לסריג (הפס המתכתי). פרוט מיתר-מיתר וודא שכל מיתר מצלצל נקי.',ch:['Em'],v:'JustinGuitar E minor chord beginner'},
    {m:4,t:'זיכרון שריר',d:'הנח והרם את Em 20 פעמים. בפעמים האחרונות – בעיניים עצומות!'}]},
   {t:'Am + החלפות',g:'שני אקורדים ומעבר ביניהם',tasks:[
@@ -358,7 +399,7 @@ function chordSVG(name,sc=1){
   });
   return `<div class="chord"><b>${name}</b>${s}</svg></div>`;
 }
-const chordRow = arr => `<div class="chords">${arr.map(chordSVG).join('')}</div>`;
+const chordRow = arr => `<div class="chords">${arr.map(c=>chordSVG(c)).join('')}</div>`;
 
 /* ============ AUDIO ============ */
 let AC;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
@@ -409,9 +450,9 @@ function vDash(){
    <div class="card stat"><div class="l">דקות אימון</div><div class="v">${totalMin()}</div></div>
    <div class="card stat"><div class="l">דרגה</div><div class="v">${r[1]} ${r[2]}</div></div>
   </div>
-  <div class="grid g2" style="margin-top:16px">
+  <div class="grid g2" style="margin-top:14px">
    <div class="card"><span class="pill">יום ${n+1} · ${WEEKS[d.week].name.split('–')[0]}</span>
-    <h2 style="color:var(--navy);margin:12px 0 4px">${d.t}</h2><p>${d.g}</p>
+    <h2 style="color:var(--navy);margin:8px 0 2px;font-size:20px">${d.t}</h2><p style="margin:2px 0">${d.g}</p>
     <p class="min">⏱ ${d.tasks.reduce((a,t)=>a+t.m,0)} דקות · ${d.tasks.length} משימות</p>
     ${chordRow([...new Set(d.tasks.flatMap(t=>t.ch||[]))].slice(0,4))}
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#day/${n}">▶ התחל את האימון של היום</a><a class="btn ghost" href="#go">🚀 תרגול מעברים</a></div></div>
@@ -427,19 +468,21 @@ function vPlan(){
   const n=nextDay();
   return WEEKS.map((w,wi)=>`<div class="week"><h2>${w.name}</h2><div class="days">${w.days.map((d,di)=>{const i=wi*6+di;return`<div class="day ${dayDone(i)?'done':''} ${i===n?'today':''}" onclick="location.hash='day/${i}'"><div class="n">יום ${i+1} · ${d.tasks.reduce((a,t)=>a+t.m,0)} דק'</div><div class="t">${d.t}</div></div>`}).join('')}</div></div>`).join('')}
 
-let RUN={day:null,task:0,left:0,int:null};
+let RUN={day:null,task:0,left:0,int:null};let OPENT={day:-1,t:0};
+function openTask(i,ti){OPENT={day:i,t:ti};render()}
 function vDay(i){
   i=+i;const d=DAYS[i];if(!d)return vPlan();
   shell(`יום ${i+1}: ${d.t}`,d.g);
   const tot=d.tasks.reduce((a,t)=>a+t.m,0);
+  if(RUN.day===i)OPENT={day:i,t:RUN.task};else if(OPENT.day!==i)OPENT={day:i,t:Math.max(0,d.tasks.findIndex((_,t)=>!S.done[taskKey(i,t)]))};
   return `<div class="timer"><div class="now"><div style="opacity:.7;font-size:13px" id="rNow">${RUN.day===i?'משימה '+(RUN.task+1)+': '+d.tasks[RUN.task].t:'סה"כ '+tot+' דקות'}</div>
      <div class="clock" id="rClock">${RUN.day===i?fmt(RUN.left):fmt(tot*60)}</div></div>
      <button class="btn" onclick="runToggle(${i})" id="rBtn">${RUN.day===i&&RUN.int?'⏸ השהה':'▶ התחל אימון'}</button>
      <button class="btn ghost sm" onclick="runSkip(${i})">דלג ⏭</button></div>
-   ${d.tasks.map((t,ti)=>{const k=taskKey(i,ti),dn=S.done[k];return`<div class="task ${dn?'done':''}" id="task${ti}">
+   ${d.tasks.map((t,ti)=>{const k=taskKey(i,ti),dn=S.done[k];return`<div class="task ${dn?'done':''} ${OPENT.t===ti?'open':''}" id="task${ti}">
      <button class="chk" onclick="toggleTask(${i},${ti})">${dn?'✓':''}</button>
-     <div class="b"><div class="h">${t.t}</div><div class="d">${t.d}</div>
-      ${t.ch?chordRow(t.ch):''}${t.tab?`<pre class="tab">${t.tab}</pre>`:''}
+     <div class="b"><div class="h" onclick="openTask(${i},${ti})">${t.t} ${OPENT.t===ti?'':'<span class=min>▾</span>'}</div><div class="d">${t.d}</div>
+      ${t.ch?chordRow(t.ch):''}${t.tab?`<pre class="tab">${t.tab}</pre>`:''}${t.drill==='strings'?drillHTML():''}
       <div class="acts">${t.v?`<a class="btn ghost sm" target="_blank" href="${YT(t.v)}">🎥 צפה בשיעור</a>`:''}
        ${t.ch?t.ch.map(c=>`<button class="btn ghost sm" onclick="strumChord('${c}')">🔊 ${c}</button>`).join(''):''}
        ${t.tool==='metronome'?`<button class="btn ghost sm metBtn" onclick="metToggle()">${MET.on?'⏸ עצור':'▶ הפעל'}</button><span class="min">מטרונום <b class="bpmV">${S.bpm}</b> BPM <button class="btn ghost sm" onclick="setBpm(S.bpm-5)">−</button> <button class="btn ghost sm" onclick="setBpm(S.bpm+5)">+</button></span>`:''}
@@ -447,14 +490,14 @@ function vDay(i){
        ${t.tool==='changes'?`<a class="btn ghost sm" href="#tools">⏱ טיימר החלפות</a>`:''}${t.ch&&t.ch.length>1?`<button class="btn ghost sm" onclick="PR.seq=${JSON.stringify(t.ch).replace(/"/g,"'")};prSave();location.hash='go'">🚀 תרגל מעברים</button>`:''}
        ${t.link?`<a class="btn ghost sm" href="${t.link}">🕯️ לניגונים</a>`:''}
       </div></div><div class="min">${t.m} דק'</div></div>`}).join('')}
-   <div style="display:flex;gap:10px;margin-top:16px">${i>0?`<a class="btn ghost" href="#day/${i-1}">→ יום קודם</a>`:''}${i<23?`<a class="btn ghost" href="#day/${i+1}">יום הבא ←</a>`:''}</div>`}
+   <div style="display:flex;gap:10px;margin-top:10px">${i>0?`<a class="btn ghost" href="#day/${i-1}">→ יום קודם</a>`:''}${i<23?`<a class="btn ghost" href="#day/${i+1}">יום הבא ←</a>`:''}</div>`}
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function toggleTask(i,ti){const k=taskKey(i,ti);const was=dayDone(i);S.done[k]=!S.done[k];if(S.done[k])logMin(DAYS[i].tasks[ti].m);save();
   if(!was&&dayDone(i)){toast('🎉 כל הכבוד! יום '+(i+1)+' הושלם');}render()}
 function runToggle(i){
   if(RUN.day===i&&RUN.int){clearInterval(RUN.int);RUN.int=null;render();return}
   if(RUN.day!==i){RUN={day:i,task:Math.max(0,DAYS[i].tasks.findIndex((_,t)=>!S.done[taskKey(i,t)])),int:null};RUN.left=DAYS[i].tasks[RUN.task].m*60}
-  RUN.int=setInterval(()=>{RUN.left--;const c=document.getElementById('rClock');if(c)c.textContent=fmt(RUN.left);if(RUN.left<=0)runSkip(i,true)},1000);render();
+  RUN.int=setInterval(()=>{RUN.left--;const c=document.getElementById('rClock');if(c)c.textContent=fmt(RUN.left);const bc=document.querySelector('#backLesson .c');if(bc)bc.textContent=fmt(RUN.left);if(RUN.left<=0)runSkip(i,true)},1000);render();
   document.getElementById('task'+RUN.task)?.scrollIntoView({behavior:'smooth',block:'center'})}
 function runSkip(i,auto){
   if(RUN.day!==i){runToggle(i);return}
@@ -465,12 +508,12 @@ function runSkip(i,auto){
 
 function vChords(){shell('ספריית אקורדים','לחץ על אקורד כדי לשמוע איך הוא צריך להישמע · מספר = איזו אצבע · ✕ = לא לפרוט · ○ = מיתר פתוח');
   return `<div class="card"><div class="chords" style="justify-content:center">${Object.keys(CHORDS).map(c=>`<div onclick="strumChord('${c}')" style="cursor:pointer">${chordSVG(c)}</div>`).join('')}</div></div>
-  <div class="grid g2" style="margin-top:16px"><div class="card"><h3>סולם אהבה רבה</h3><pre class="tab">${TAB_FREYGISH}</pre></div><div class="card"><h3>סולם פנטטוני</h3><pre class="tab">${TAB_PENTA}</pre></div></div>`}
+  <div class="grid g2" style="margin-top:12px"><div class="card"><h3>סולם אהבה רבה</h3><pre class="tab">${TAB_FREYGISH}</pre></div><div class="card"><h3>סולם פנטטוני</h3><pre class="tab">${TAB_PENTA}</pre></div></div>`}
 
 let CH={left:0,int:null};
 function vTools(){shell('כלים','כוונן, מטרונום וטיימר "החלפות של דקה"');
   const pairs=['Em↔Am','Am↔E','D↔Em','Am↔Dm','G↔Em','C↔G','E7↔Am','A7↔Dm','Fmaj7↔C','B7↔Em','F↔C'];
-  return `<div class="grid g2">
+  return `<div class="grid g3">
    <div class="card"><h3>🎚️ כוונן</h3><p class="min">לחץ על מיתר כדי לשמוע את הצליל הנכון, או הפעל מיקרופון לכיוון אוטומטי.</p>
     <div class="strings">${['E','A','D','G','B','e'].map((s,i)=>`<button onclick="pluck(${OPEN[i]})">${s}</button>`).join('')}</div>
     <div class="note" id="tNote">–</div><div class="needle"><i id="tNeedle"></i></div><div class="min" id="tHz" style="text-align:center">נגן מיתר אחד</div>
@@ -480,27 +523,26 @@ function vTools(){shell('כלים','כוונן, מטרונום וטיימר "ה�
     <input type="range" class="bpmR" min="40" max="200" value="${S.bpm}" oninput="setBpm(this.value)">
     <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">${[60,70,80,100,120].map(b=>`<button class="btn ghost sm" onclick="setBpm(${b})">${b}</button>`).join('')}</div>
     <div style="text-align:center;margin-top:14px"><button class="btn metBtn" onclick="metToggle()">${MET.on?'⏸ עצור':'▶ הפעל'}</button></div></div>
-  </div>
-  <div class="card" style="margin-top:16px"><h3>⏱ החלפות של דקה</h3>
-   <p>בחר זוג אקורדים, לחץ התחל, והחלף ביניהם כמה שיותר פעמים בדקה (פריטה אחת לכל אקורד). בסוף – הכנס כמה ספרת.</p>
-   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <div class="card" style="overflow:hidden"><h3>⏱ החלפות של דקה</h3>
+   <p class="min" style="margin:0 0 8px">בחר זוג, לחץ התחל והחלף כמה שיותר בדקה. בסוף – רשום כמה.</p>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
     <select id="chPair" style="padding:9px;border-radius:8px;border:1px solid var(--line);font-family:inherit">${pairs.map(p=>`<option>${p}</option>`).join('')}</select>
     <button class="btn" onclick="chStart()">▶ התחל דקה</button><span class="clock" id="chClock" style="font-size:26px;font-weight:700;color:var(--navy)">01:00</span>
-    <input id="chCount" type="number" placeholder="כמה החלפות?" style="padding:9px;border-radius:8px;border:1px solid var(--line);width:130px;font-family:inherit"><button class="btn ok" onclick="chSave()">שמור</button></div>
-   <table style="margin-top:16px"><tr><th>זוג</th><th>שיא</th><th>ניסיונות</th><th>מטרה</th></tr>
-   ${pairs.map(p=>{const r=S.changes[p]||[];const best=r.length?Math.max(...r):0;return`<tr><td dir="ltr" style="text-align:right"><b>${p}</b></td><td>${best||'–'}</td><td>${r.length}</td><td>${best>=40?'<span class="pill g">מקצוען ✓</span>':best>=25?'<span class="pill y">בדרך</span>':'<span class="pill">40</span>'}</td></tr>`}).join('')}</table></div>`}
+    <input id="chCount" type="number" placeholder="כמה?" style="padding:9px;border-radius:8px;border:1px solid var(--line);width:80px;font-family:inherit"><button class="btn ok" onclick="chSave()">שמור</button></div>
+   <table style="margin-top:8px;font-size:13px"><tr><th>זוג</th><th>שיא</th><th>ניסיונות</th><th>מטרה</th></tr>
+   ${pairs.map(p=>{const r=S.changes[p]||[];const best=r.length?Math.max(...r):0;return`<tr><td dir="ltr" style="text-align:right"><b>${p}</b></td><td>${best||'–'}</td><td>${r.length}</td><td>${best>=40?'<span class="pill g">מקצוען ✓</span>':best>=25?'<span class="pill y">בדרך</span>':'<span class="pill">40</span>'}</td></tr>`}).join('')}</table></div></div>`}
 function chStart(){clearInterval(CH.int);CH.left=60;ac().resume();pluck(880,.5);CH.int=setInterval(()=>{CH.left--;const ce=document.getElementById('chClock');if(!ce){clearInterval(CH.int);return}ce.textContent=fmt(CH.left);if(CH.left<=0){clearInterval(CH.int);pluck(660,1);toast('⏰ זמן! כמה החלפות עשית?');document.getElementById('chCount').focus()}},1000)}
 function chSave(){const p=document.getElementById('chPair').value,v=+document.getElementById('chCount').value;if(!v)return;(S.changes[p]=S.changes[p]||[]).push(v);logMin(1);save();const best=Math.max(...S.changes[p]);toast(v>=best?'🔥 שיא חדש! '+v:'נרשם: '+v);render();document.getElementById('chPair').value=p}
 
 function vNigunim(){shell('ניגונים חסידיים 🕯️','לחץ על ניגון כדי למצוא סרטוני גיטרה ואקורדים');
-  return `<div class="card"><h3>הסוד לליווי ניגונים</h3>
+  return `<div class="grid g2" style="grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);align-items:start"><div class="card"><h3>הסוד לליווי ניגונים</h3>
    <div class="tip">רוב הניגונים החסידיים במינור מבוססים על אותו מהלך: <b dir="ltr">Am – Dm – E (או E7) – Am</b>. אם זה גבוה מדי לשירה, נסה <b dir="ltr">Em – Am – B7 – Em</b>. ניגונים "שמחים" במז'ור משתמשים לרוב ב-<b dir="ltr">G – C – D</b>.</div>
    <div class="tip">👂 טריק של מקצוענים: שים את הניגון, נגן Am. אם נשמע "לא מתאים" – נסה Dm או E. האוזן שלך תלמד לבד!</div>
-   ${chordRow(['Am','Dm','E7','Em','B7'])}</div>
-  <div class="card" style="margin-top:16px"><table><tr><th>ניגון</th><th>סגנון</th><th>ליווי מומלץ</th><th></th></tr>
-   ${NIGUNIM.map(x=>`<tr><td><b style="color:var(--navy)">${x.n}</b></td><td><span class="pill ${x.k==='שמחה'?'g':x.k==='שקט'?'':'y'}">${x.k}</span></td><td>${x.p}</td>
-    <td style="white-space:nowrap"><a class="btn ghost sm" target="_blank" href="${YT(x.n+' גיטרה אקורדים')}">🎸 שיעור</a> <a class="btn ghost sm" target="_blank" href="${YT(x.n+' ניגון')}">🎧 האזנה</a></td></tr>`).join('')}
-  </table></div>`}
+   <div class="chords">${['Am','Dm','E7','Em','B7'].map(c=>chordSVG(c,.72)).join('')}</div></div>
+  <div class="card"><table style="font-size:14px"><tr><th>ניגון</th><th>ליווי מומלץ</th><th></th></tr>
+   ${NIGUNIM.map(x=>`<tr><td><b style="color:var(--navy)">${x.n}</b> <span class="pill ${x.k==='שמחה'?'g':x.k==='שקט'?'':'y'}">${x.k}</span></td><td class="min">${x.p}</td>
+    <td style="white-space:nowrap"><a class="btn ghost sm" style="padding:4px 8px" title="שיעור גיטרה" target="_blank" href="${YT(x.n+' גיטרה אקורדים')}">🎸</a> <a class="btn ghost sm" style="padding:4px 8px" title="האזנה" target="_blank" href="${YT(x.n+' ניגון')}">🎧</a></td></tr>`).join('')}
+  </table></div></div>`}
 
 function vProgress(){shell('התקדמות','כל האימונים והשיאים שלך');
   const days=[...Array(28)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);const k=d.toISOString().slice(0,10);return[k,S.log[k]||0]});
@@ -510,47 +552,81 @@ function vProgress(){shell('התקדמות','כל האימונים והשיאי�
    <div class="card stat"><div class="l">משימות שהושלמו</div><div class="v">${Object.values(S.done).filter(Boolean).length} / ${DAYS.reduce((a,d)=>a+d.tasks.length,0)}</div></div>
    <div class="card stat"><div class="l">סה"כ דקות</div><div class="v">${totalMin()}</div></div></div>
   <div class="card" style="margin-top:16px"><h3>דקות אימון – 28 ימים אחרונים (קו = 30 דקות)</h3>
-   <div style="display:flex;align-items:flex-end;gap:4px;height:160px;position:relative;direction:ltr">
+   <div style="display:flex;align-items:flex-end;gap:4px;height:130px;position:relative;direction:ltr">
     <div style="position:absolute;left:0;right:0;bottom:${30/mx*100}%;border-top:2px dashed var(--ok)"></div>
     ${days.map(([k,m])=>`<div title="${k}: ${m} דק'" style="flex:1;height:${Math.max(2,m/mx*100)}%;background:${m>=30?'var(--brand)':'#C9C5FF'};border-radius:4px 4px 0 0"></div>`).join('')}</div></div>
   <div style="margin-top:16px"><button class="btn ghost sm" onclick="if(confirm('לאפס את כל ההתקדמות?')){localStorage.removeItem('gpk');location.reload()}">איפוס התקדמות</button></div>`}
+
+/* ============ STRINGS DRILL ============ */
+const STR=[['E','מי נמוך'],['A','לה'],['D','רה'],['G','סול'],['B','סי'],['e','מי גבוה']];
+const DSEQ=[0,1,2,3,4,5,4,3,2,1];
+const DR={on:false,timer:null};
+function drillSVG(hl=-1,hits=0){
+  let s='<svg viewBox="0 0 460 170">';
+  s+='<rect x="70" y="8" width="380" height="154" rx="6" fill="#3a2614"/><rect x="70" y="8" width="8" height="154" fill="#EDE6D6"/>';
+  [190,310,430].forEach(x=>s+=`<rect x="${x}" y="8" width="3" height="154" fill="#9AA4B2"/>`);
+  for(let k=0;k<6;k++){const si=5-k,y=22+k*25,on=si===hl,w=1+si*0; const th=[3.6,3,2.5,2,1.5,1.1][si];
+    s+=`<text x="4" y="${y+5}" font-size="15" font-weight="700" fill="${on?'#FF5996':'#fff'}">${STR[si][0]}</text>`;
+    s+=`<text x="22" y="${y+5}" font-size="11" fill="${on?'#FF5996':'#8FA3BF'}" font-family="Rubik">${STR[si][1]}</text>`;
+    if(on)s+=`<line x1="78" y1="${y}" x2="450" y2="${y}" stroke="#FF5996" stroke-width="${th+8}" opacity=".35" stroke-linecap="round"/>`;
+    s+=`<line x1="78" y1="${y}" x2="450" y2="${y}" stroke="${on?'#FF5996':'#D8DEE6'}" stroke-width="${th}"/>`;
+    if(on)for(let h=0;h<4;h++)s+=`<circle cx="${250+h*42}" cy="${y}" r="11" fill="${h<hits?'#FF5996':'#fff'}" stroke="#FF5996" stroke-width="2"/><text x="${250+h*42}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${h<hits?'#fff':'#FF5996'}">0</text>`;
+  }
+  return s+'</svg>'}
+function drillHTML(){return `<div class="drill"><div id="drSvg">${drillSVG(DR.on?DSEQ[DR.i]:0,0)}</div>
+  <div class="row"><div class="msg" id="drMsg">${DR.on?'':'פורטים מלמטה (העבה) למעלה (הדק) ובחזרה · 0 = מיתר פתוח, בלי אצבעות'}</div>
+  <span class="min" style="color:#C9D7FF"><b class="bpmV">${S.bpm}</b> BPM <button class="btn ghost sm" onclick="setBpm(S.bpm-5)">−</button> <button class="btn ghost sm" onclick="setBpm(S.bpm+5)">+</button></span>
+  <button class="btn sm" style="background:var(--pink)" id="drBtn" onclick="drillToggle()">${DR.on?'⏸ עצור':'▶ התחל תרגיל'}</button></div></div>`}
+function drillTick(){const a=ac();while(DR.next<a.currentTime+.1){
+  const b=DR.b,i=DR.i,t=DR.next,warm=DR.warm>0;
+  click(t,b===0&&!warm); if(!warm&&b===0)setTimeout(()=>pluck(OPEN[DSEQ[i]],1.2),(t-a.currentTime)*1000);
+  setTimeout(()=>{const sv=document.getElementById('drSvg'),m=document.getElementById('drMsg');if(!sv)return;
+    if(warm){sv.innerHTML=drillSVG(DSEQ[i],0);m.textContent='מתכוננים… '+DR.warmShow--}
+    else{const si=DSEQ[i];sv.innerHTML=drillSVG(si,b+1);m.textContent=`פרוט מיתר ${STR[si][0]} (${STR[si][1]}) – ${b+1} מתוך 4`+(b===3?` · הבא: ${STR[DSEQ[(i+1)%DSEQ.length]][0]}`:'')}},(t-a.currentTime)*1000);
+  DR.next+=60/S.bpm;
+  if(warm){DR.warm--}else{DR.b++;if(DR.b>=4){DR.b=0;DR.i=(DR.i+1)%DSEQ.length}}
+}}
+function drillToggle(){if(DR.on)return drillStop();
+  ac().resume();if(MET.on)metToggle();if(PR.on)prStop();
+  Object.assign(DR,{on:true,b:0,i:0,warm:4,warmShow:4,next:ac().currentTime+.1});DR.timer=setInterval(drillTick,25);
+  document.getElementById('drBtn').textContent='⏸ עצור'}
+function drillStop(){if(!DR.on)return;clearInterval(DR.timer);DR.on=false;const b=document.getElementById('drBtn');if(b){b.textContent='▶ התחל תרגיל';document.getElementById('drMsg').textContent='כל הכבוד! 💪';document.getElementById('drSvg').innerHTML=drillSVG(0,0)}}
 
 /* ============ GO: chord-change practice ============ */
 const PR=Object.assign({seq:['Am','Dm','E'],beats:4},S.go||{});PR.on=false;PR.timer=null;
 const PRESETS=[['Am','Dm','E','Am'],['Em','Am'],['Am','E'],['G','C','D','G'],['C','Am','Fmaj7','G'],['Em','Am','B7','Em'],['Am','Dm','E7','Am'],['E5','G5','A5','G5']];
 const prSave=()=>{S.go={seq:PR.seq,beats:PR.beats};save()};
 function vGo(){shell('🚀 יוצאים לדרך','בחר אקורדים, לחץ "יאללה" – והמסך יגיד לך מתי לעבור לאקורד הבא');
-  return `<div class="grid g2">
-   <div class="card"><h3>1. בחר את האקורדים לפי הסדר</h3>
+  return `<div class="go-grid">
+   <div class="card" style="overflow:auto"><h3>1. בחר את האקורדים לפי הסדר</h3>
     <div class="seq" id="seq">${PR.seq.length?PR.seq.map((c,i)=>(i?'<span class="ar">→</span>':'')+`<span class="s">${c}<button onclick="prDel(${i})">✕</button></span>`).join(''):'<span class="min">לחץ על אקורדים למטה כדי להוסיף</span>'}</div>
-    <p class="min" style="margin:12px 0 6px">לחץ להוספה:</p>
+    <div class="sub">לחץ להוספה:</div>
     <div class="pick">${Object.keys(CHORDS).map(c=>`<button onclick="prAdd('${c}')">${c}</button>`).join('')}</div>
-    <p class="min" style="margin:14px 0 6px">או בחר רצף מוכן:</p>
-    <div class="pick">${PRESETS.map((p,i)=>`<button onclick="prPreset(${i})" style="font-size:13px">${p.join(' → ')}</button>`).join('')}</div></div>
-   <div class="card"><h3>2. כמה מהר?</h3>
+    <div class="sub">או רצף מוכן:</div>
+    <div class="pick">${PRESETS.map((p,i)=>`<button onclick="prPreset(${i})" style="font-size:12px;padding:6px 9px">${p.join(' → ')}</button>`).join('')}</div>
+    <h3 style="margin-top:14px">2. כמה מהר?</h3>
     <div class="bpm"><span class="bpmV">${S.bpm}</span> <span style="font-size:16px;color:var(--muted)">BPM</span></div>
     <input type="range" class="bpmR" min="40" max="160" value="${S.bpm}" oninput="setBpm(this.value)">
     <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">${[50,60,70,80,100].map(b=>`<button class="btn ghost sm" onclick="setBpm(${b})">${b}</button>`).join('')}</div>
-    <p class="min" style="margin:16px 0 6px">כמה פריטות על כל אקורד לפני שעוברים?</p>
+    <div class="sub">כמה פריטות על כל אקורד לפני שעוברים?</div>
     <div style="display:flex;gap:8px">${[1,2,4,8].map(b=>`<button class="btn ${PR.beats===b?'':'ghost'} sm" onclick="PR.beats=${b};prSave();render()">${b}</button>`).join('')}</div>
-    <div class="tip" style="margin-top:14px">💡 מתחילים לאט (60) עם 4 פריטות. מצליח 3 פעמים בלי לעצור? תעלה ב-5 BPM!</div></div>
-  </div>
-  <div class="go-stage" style="margin-top:16px" id="stage">
+    <div class="tip" style="margin-top:10px">💡 מתחילים לאט (60) עם 4 פריטות. מצליח 3 פעמים בלי לעצור? תעלה ב-5 BPM!</div></div>
+  <div class="go-stage" id="stage">
     <div class="go-row">
-      <div><div class="cur" id="gCur">${PR.seq[0]||'–'}</div><div id="gDia" style="margin-top:12px">${PR.seq[0]?chordSVG(PR.seq[0],1.8):''}</div></div>
+      <div><div class="cur" id="gCur">${PR.seq[0]||'–'}</div><div id="gDia" style="margin-top:12px">${PR.seq[0]?chordSVG(PR.seq[0],1.6):''}</div></div>
       <div class="go-next"><div class="lbl">הבא ⬅</div><div id="gNext">${PR.seq[1]?chordSVG(PR.seq[1],1):''}</div></div>
     </div>
     <div class="beats" id="gBeats">${'<i></i>'.repeat(PR.beats)}</div>
     <div id="gMsg" style="opacity:.8;margin-bottom:14px">${PR.on?'':'מוכן? שים את האצבעות על האקורד הראשון'}</div>
     <button class="btn" style="font-size:18px;padding:14px 34px;background:var(--pink)" onclick="prToggle()" id="gBtn">${PR.on?'⏸ עצור':'▶ יאללה!'}</button>
     <div style="margin-top:14px;font-size:14px;opacity:.85">מעברים: <b id="gCnt">0</b> · זמן: <b id="gTime">00:00</b></div>
-  </div>`}
+  </div></div>`}
 function prAdd(c){if(PR.seq.length>=8)return toast('מקסימום 8 אקורדים');PR.seq.push(c);prSave();prStop();render()}
 function prDel(i){PR.seq.splice(i,1);prSave();prStop();render()}
 function prPreset(i){PR.seq=[...PRESETS[i]];prSave();prStop();render()}
 function prShow(i=0){const n=PR.seq.length,c=PR.seq[i],nx=PR.seq[(i+1)%n];
   const cur=document.getElementById('gCur');if(!cur)return;cur.textContent=c;cur.classList.remove('flash');void cur.offsetWidth;cur.classList.add('flash');
-  document.getElementById('gDia').innerHTML=chordSVG(c,1.8);document.getElementById('gNext').innerHTML=chordSVG(nx,1)}
+  document.getElementById('gDia').innerHTML=chordSVG(c,1.6);document.getElementById('gNext').innerHTML=chordSVG(nx,1)}
 function prTick(){const a=ac();while(PR.next<a.currentTime+.1){
    const b=PR.b,cnt=PR.count,t=PR.next,i=PR.i,isFirst=b===0,warmup=PR.count<0;
    click(t,isFirst&&!warmup);
@@ -583,9 +659,11 @@ function render(){
   const act=p==='day'?'plan':p;
   document.getElementById('nav').innerHTML=NAV.map(([k,e,t])=>`<a href="#${k}" class="${k===act?'on':''}"><span class="e">${e}</span>${t}</a>`).join('');
   document.getElementById('mobnav').innerHTML=NAV.map(([k,e,t])=>`<a href="#${k}" class="${k===act?'on':''}"><span>${e}</span>${t.split(' ')[0]}</a>`).join('');
+  const bl=document.getElementById('backLesson'),onIt=p==='day'&&+a===RUN.day;
+  if(RUN.day!=null&&!onIt){bl.href='#day/'+RUN.day;bl.innerHTML=`${RUN.int?'▶':'⏸'} חזור לשיעור · יום ${RUN.day+1} <span class="c">${fmt(RUN.left)}</span>`;bl.style.display='flex'}else bl.style.display='none';
   const r=rank();document.getElementById('sideRank').innerHTML=`<b>${r[1]} ${r[2]}</b> · ${daysDone()}/24 ימים`;document.getElementById('sideBar').style.width=daysDone()/24*100+'%';
 }
-window.addEventListener('hashchange',()=>{prStop();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{prStop();drillStop();render();window.scrollTo(0,0)});
 render();
 </script>
 </body>
