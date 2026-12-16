@@ -557,7 +557,7 @@ function chSave(){const p=document.getElementById('chPair').value,v=+document.ge
 
 function vNigunim(){shell('ניגונים חסידיים 🕯️','לחץ ▶ על ניגון – והאקורדים ירוצו על המסך');
   return `<div class="grid g2" style="align-items:start">
-  <div class="card"><h3>🎵 ניגונים ושירים לנגן עכשיו</h3><p class="min" style="margin:0 0 8px">🕯 = שיר אמיתי עם מילים · השאר = מהלכי ליווי לתרגול</p>
+  <div class="card"><h3>🎵 ניגונים ושירים לנגן עכשיו</h3><p class="min" style="margin:0 0 8px">🕯 = שיר אמיתי עם מילים ואקורדים שנבדקו · השאר = מהלכי ליווי לתרגול (בלי מנגינה מסוימת)</p>
    <div class="songs">${SONGS.map((x,i)=>`<button class="song" onclick="quickStart(${i})" style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">▶</span><span style="flex:1"><b>${x.real?'🕯 ':''}${x.n}</b><span>${x.d} · ${'⭐'.repeat(x.lvl)}</span><span dir="ltr" style="display:block;text-align:right">${[...new Set(x.p.map(q=>q[0]))].join(' ')}</span></span></button>`).join('')}</div></div>
   <div class="card"><h3>הסוד לליווי ניגונים</h3>
    <div class="tip">רוב הניגונים במינור: <b dir="ltr">Am – Dm – E – Am</b>. גבוה מדי לשירה? <b dir="ltr">Em – Am – B7 – Em</b>. ניגוני שמחה במז'ור: <b dir="ltr">G – C – D</b>.</div>
@@ -617,10 +617,7 @@ function drillStop(){if(!DR.on)return;clearInterval(DR.timer);DR.on=false;const 
 /* ============ GO: play-along (chords scroll on screen) ============ */
 // שירי תרגול – מהלכי ליווי בסגנון ניגונים. [אקורד, מספר פריטות]
 const SONGS=[
- {n:'הנה מה טוב',d:'ניגון · לה מינור',bpm:66,lvl:1,real:1,p:[['Am',4,'הִנֵּה מַה טּוֹב'],['Dm',4,'וּמַה נָּעִים'],['E',4,'שֶׁבֶת אַחִים'],['Am',4,'גַּם יָחַד'],['Am',4,'הִנֵּה מַה טּוֹב'],['Dm',4,'וּמַה נָּעִים'],['E',4,'שֶׁבֶת אַחִים'],['Am',4,'גַּם יָחַד'],['Dm',4,'לַ לַ לַ…'],['Am',4,'לַ לַ לַ…'],['E',4,'לַ לַ לַ…'],['Am',4,'לַ לַ לַ…']]},
- {n:'דָּוִד מֶלֶךְ יִשְׂרָאֵל',d:'ניגון · 2 אקורדים בלבד!',bpm:72,lvl:1,real:1,p:[['Am',4,'דָּוִד מֶלֶךְ יִשְׂרָאֵל'],['E',2,'חַי חַי'],['Am',2,'וְקַיָּם'],['Am',4,'דָּוִד מֶלֶךְ יִשְׂרָאֵל'],['E',2,'חַי חַי'],['Am',2,'וְקַיָּם']]},
- {n:'סִימָן טוֹב וּמַזָּל טוֹב',d:'שמחה · 2 אקורדים',bpm:84,lvl:1,real:1,p:[['G',8,'סִימָן טוֹב וּמַזָּל טוֹב'],['D',8,'וּמַזָּל טוֹב וְסִימָן טוֹב'],['D',4,'יְהֵא לָנוּ'],['G',4,'יְהֵא לָנוּ'],['D',4,'יְהֵא לָנוּ'],['G',4,'וּלְכָל יִשְׂרָאֵל']]},
- {n:'הָבָה נָגִילָה',d:'ריקוד · אהבה רבה',bpm:88,lvl:2,real:1,p:[['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['Dm',2,'וְנִשְׂ'],['E',2,'מְחָה'],['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['Dm',2,'וְנִשְׂ'],['E',2,'מְחָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['E',4,'וְנִשְׂמְחָה'],['Am',4,'עוּרוּ, עוּרוּ אַחִים'],['Dm',4,'עוּרוּ אַחִים בְּלֵב שָׂמֵחַ'],['E',4,'עוּרוּ אַחִים'],['E',4,'בְּלֵב שָׂמֵחַ']]},
+ {n:'הָבָה נָגִילָה',d:'ריקוד · אקורדים נבדקו מול מקורות',bpm:80,lvl:2,real:1,p:[['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['E7',4,'וְנִשְׂמְחָה'],['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['E',4,'הָבָה נָגִילָה'],['E7',4,'וְנִשְׂמְחָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['E',4,'וְנִשְׂמְחָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['Dm',4,'הָבָה נְרַנְּנָה'],['E',4,'וְנִשְׂמְחָה'],['Am',4,'עוּרוּ, עוּרוּ אַחִים'],['Am',4,'עוּרוּ אַחִים בְּלֵב שָׂמֵחַ'],['Dm',4,'עוּרוּ אַחִים'],['E',4,'בְּלֵב שָׂמֵחַ']]},
  {n:'ניגון התוועדות',d:'איטי ומרגש · 4 אקורדים',bpm:60,lvl:1,p:[['Am',8],['Dm',8],['E',8],['Am',8],['Dm',8],['Am',8],['E',8],['Am',8]]},
  {n:'ניגון ריקוד',d:'שמח ומהיר · מינור',bpm:84,lvl:2,p:[['Am',4],['Am',4],['Dm',4],['Am',4],['Am',4],['Dm',4],['E7',4],['Am',4]]},
  {n:'ניגון שמחה במז\'ור',d:'G – C – D · שמח',bpm:76,lvl:2,p:[['G',4],['C',4],['G',4],['D',4],['G',4],['C',4],['D',4],['G',4]]},
@@ -630,7 +627,7 @@ const SONGS=[
  {n:'אקורד ראשון: Em ↔ Am',d:'הכי קל – יום 2',bpm:56,lvl:1,p:[['Em',8],['Am',8]]}
 ];
 const PRESETS=[['Am','Dm','E','Am'],['Em','Am'],['Am','E'],['G','C','D','G'],['C','Am','Fmaj7','G'],['Em','Am','B7','Em']];
-const PR=Object.assign({seq:['Am','Dm','E'],beats:4,song:0,snd:true},S.go||{});PR.on=false;
+const PR=Object.assign({seq:['Am','Dm','E'],beats:4,song:0,snd:true},S.go||{});PR.on=false;if(PR.song>=SONGS.length)PR.song=0;
 const CCOL={Am:'#635BFF',Em:'#0EA5E9',E:'#FF5996',E7:'#F43F5E',Dm:'#00B386',D:'#10B981',A:'#F59E0B',A7:'#D97706',G:'#8B5CF6',C:'#06B6D4',B7:'#EF4444',Fmaj7:'#14B8A6',F:'#0D9488',E5:'#64748B',A5:'#475569',G5:'#334155'};
 const PPB=64;
 const prSave=()=>{S.go={seq:PR.seq,beats:PR.beats,song:PR.song,snd:PR.snd};save()};
@@ -662,7 +659,7 @@ function vGo(){shell('🎸 לנגן עכשיו','בחר שיר ← לחץ יאל
     <div><button class="btn" style="font-size:18px;padding:12px 34px;background:var(--pink)" onclick="prToggle()" id="gBtn">${PR.on?'⏸ עצור':'▶ יאללה!'}</button></div>
     <div style="margin-top:10px;font-size:14px;opacity:.85">מעברים: <b id="gCnt">0</b> · זמן: <b id="gTime">00:00</b></div>
    </div></div>`}
-function dayLevelSong(){const d=nextDay();return d<2?10:d<4?1:d<6?0:d<8?2:d<12?3:d<16?7:d<20?9:8}
+function dayLevelSong(){const d=nextDay();return d<2?7:d<6?1:d<8?3:d<10?2:d<13?0:d<16?4:d<20?6:5}
 function quickStart(i){ac().resume();prStop();PR.song=i==null?dayLevelSong():i;setBpm(SONGS[PR.song].bpm);prSave();
   if(location.hash==='#go')render();else location.hash='go';setTimeout(()=>{if(!PR.on)prToggle()},120)}
 function prSong(i){prStop();PR.song=i;if(i>=0)setBpm(SONGS[i].bpm);prSave();render()}
